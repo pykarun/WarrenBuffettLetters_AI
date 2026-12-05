@@ -34,7 +34,7 @@ Future features may include a wisdom timeline, confidence scoring, and an MCP-ba
 - `rag.py`: letter download, HTML/PDF extraction, chunk indexing, retrieval, and answer generation.
 - `evaluate_rag.py`: command-line DeepEval evaluation using selectable curated scenarios.
 - `evaluation_lab.py`: shared metric catalog, test scenarios, and five-metric evaluation logic.
-- `run_experiment.py`: fixed-context answer-model comparison using both DeepEval and Ragas.
+- `run_experiment.py`: fixed-context answer-model comparison using DeepEval.
 - `chunking.py`: whitespace normalization and overlapping character chunking.
 - `test_chunking.py`: offline unit tests for chunking.
 - `.env.example`: safe, commit-ready configuration template.
@@ -243,19 +243,13 @@ List the built-in scenarios without making API calls:
 python evaluate_rag.py --list-scenarios
 ```
 
-For a reproducible DeepEval-versus-Ragas model comparison, run:
+For a reproducible DeepEval model comparison, run:
 
 ```powershell
 python run_experiment.py --scenario "Direct principle" --models gpt-4o-mini gpt-4.1-mini --judge-model gpt-4o-mini --top-k 6
 ```
 
-The script retrieves evidence once per model, verifies that the passage set remains identical, generates each answer, and records both evaluator outputs, timings, passages, citations, and a fixed-context hash in the ignored `experiment_results.json`. Keep the judge model fixed while changing the answer model. Ragas and DeepEval scores are not directly interchangeable, so compare each framework's metrics consistently across model runs.
-
-If a Ragas integration call needs repair after dependencies change, recompute only the Ragas portion from the saved answers without regenerating responses or rerunning DeepEval:
-
-```powershell
-python run_experiment.py --repair-ragas
-```
+The script retrieves evidence for each model, verifies that the passage set remains identical, generates each answer, and records DeepEval scores, timings, passages, citations, and a fixed-context hash in the ignored `experiment_results.json`. Keep the judge model fixed while changing only the answer model.
 
 To add an advanced-model candidate without overwriting the baseline result:
 
@@ -265,13 +259,13 @@ python run_experiment.py --scenario "Direct principle" --models gpt-4.1 --judge-
 
 The first recorded experiment used the same question, six retrieved passages, expected answer, and `gpt-4o-mini` judge for every model. Both result files contain the same passage-set hash, confirming that only the answer model changed.
 
-| Model | DeepEval faithfulness | DeepEval relevancy | Context precision | Context recall | Hallucination | Ragas faithfulness | Ragas relevancy | Ragas recall |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `gpt-4o-mini` | 75.0% | 75.0% | 86.7% | 100% | 50% | 100% | 100% | 50% |
-| `gpt-4.1-mini` | 90.0% | 90.0% | 91.7% | 100% | 100% | 100% | 97.4% | 50% |
-| `gpt-4.1` | 87.5% | 100% | 100% | 100% | 100% | 100% | 97.4% | 50% |
+| Model | DeepEval faithfulness | DeepEval relevancy | Context precision | Context recall | Hallucination |
+|---|---:|---:|---:|---:|---:|
+| `gpt-4o-mini` | 75.0% | 75.0% | 86.7% | 100% | 50% |
+| `gpt-4.1-mini` | 90.0% | 90.0% | 91.7% | 100% | 100% |
+| `gpt-4.1` | 87.5% | 100% | 100% | 100% | 100% |
 
-This run shows why model comparisons need multiple metrics: `gpt-4.1-mini` had the best DeepEval faithfulness, while `gpt-4.1` scored higher on relevancy and contextual precision. The Ragas context-recall score stayed at 50% for all models while DeepEval reported 100%, demonstrating that evaluator definitions and judge prompts can lead to different readings of the same evidence. The results are model-judged observations from one scenario, not universal benchmark claims.
+This run shows why model comparisons need multiple metrics: `gpt-4.1-mini` had the best DeepEval faithfulness, while `gpt-4.1` scored higher on relevancy and contextual precision. The results are model-judged observations from one scenario, not universal benchmark claims.
 
 The scenarios deliberately test different failure modes:
 
