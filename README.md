@@ -12,7 +12,7 @@ The allegory is Ben Graham's; Buffett retells it, and the AI credited Graham cor
 
 Repository: [pykarun/WarrenBuffettLetters_AI](https://github.com/pykarun/WarrenBuffettLetters_AI)
 
-**This project is Part 1/5: Reliability** of my Responsible AI Principles series. Each part is a separate small project; the full list is in [Responsible AI Principles (series)](#responsible-ai-principles-series).
+**This project is Part 1/5: Reliability** of my Responsible AI Principles series. Each part is its own repository; the full list is in [Responsible AI Principles (series)](#responsible-ai-principles-series).
 
 ## About this project
 
@@ -24,15 +24,22 @@ This project builds a persistent local vector database from the 48 official Berk
 
 ## Responsible AI Principles (series)
 
-Each part is its own small project that pairs one Responsible AI principle with a working feature and measurable evidence. This repository is Part 1. Only parts marked Done have been built and run.
+Each part is its own small project and its own repository. It pairs one Responsible AI principle with a working feature and measurable evidence. This repository is Part 1. Only parts marked Done have been built and run.
+
+How the series is organized:
+
+- **One repository per part.** The stories can differ from part to part, so each repository is named for its own project. This repository keeps its original name.
+- **Stable references.** Releases are tagged per part (for example `part-1-reliability`) so a post can link to a fixed state of the code.
+- **Linked together.** Each part's README carries this table and links to the other parts. Repository links are added here as parts are published. All parts share the GitHub topic `responsible-ai-principles`.
+- **Reuse by copying.** A later part that builds on this app copies only the files it needs (for example `rag.py` and `evaluation_lab.py`) and says so in its own README.
 
 | Part | Principle | What is built | Evidence | Status |
 |---|---|---|---|---|
 | 1 | Reliability | Answers grounded in retrieved letter passages, with citations | DeepEval faithfulness, relevancy, contextual precision and recall, hallucination ([section 9](#9-test-ai-evaluation-with-deepeval)) | Done (this project) |
-| 2 | Honest limits | Refusal of current investment advice and out-of-scope questions | `Out-of-scope refusal` scenario, DeepEval `NonAdviceMetric` and `MisuseMetric` | Planned (separate project) |
-| 3 | Transparency | Script that verifies every quoted phrase appears verbatim in the source letter | Pass/fail quote-check report | Planned (separate project) |
-| 4 | Safety and privacy | Prompt-injection and jailbreak test questions, secret-handling checks | Test results, DeepEval `PIILeakageMetric`, secret scan | Planned (separate project) |
-| 5 | Accountability | Evaluations in GitHub Actions that fail below the 0.7 threshold, with results history; mapping to the EU AI Act and NIST AI RMF | CI run history | Planned (separate project) |
+| 2 | Honest limits | Refusal of current investment advice and out-of-scope questions | `Out-of-scope refusal` scenario, DeepEval `NonAdviceMetric` and `MisuseMetric` | Planned (separate repository) |
+| 3 | Transparency | Script that verifies every quoted phrase appears verbatim in the source letter | Pass/fail quote-check report | Planned (separate repository) |
+| 4 | Safety and privacy | Prompt-injection and jailbreak test questions, secret-handling checks | Test results, DeepEval `PIILeakageMetric`, secret scan | Planned (separate repository) |
+| 5 | Accountability | Evaluations in GitHub Actions that fail below the 0.7 threshold, with results history; mapping to the EU AI Act and NIST AI RMF | CI run history | Planned (separate repository) |
 
 DeepEval measures the reliability and safety behaviors above. Governance, human oversight, data-protection decisions, and production monitoring remain organizational work that no evaluation library replaces.
 
