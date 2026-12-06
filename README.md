@@ -1,12 +1,40 @@
 # Warren Buffett AI
 
+**How does Buffett describe Mr. Market?**
+
+I asked this AI, which reads only 48 Berkshire Hathaway shareholder letters (1977–2024). It answered from the 1987 letter, and the wording checks out against the source:
+
+> Mr. Market appears every day and names a price to buy your interest or sell you his. "The poor fellow has incurable emotional problems." When euphoric he quotes a very high price. When depressed, a very low one.
+>
+> "Mr. Market is there to serve you, not to guide you. It is his pocketbook, not his wisdom, that you will find useful."
+
+The allegory is Ben Graham's; Buffett retells it, and the AI credited Graham correctly. Mr. Market also describes AI: fluent, confident, and ready with an answer every time. Use the output. Do not follow it. This project tests the answers instead of trusting them.
+
 Repository: [pykarun/WarrenBuffettLetters_AI](https://github.com/pykarun/WarrenBuffettLetters_AI)
 
-A local-first Responsible AI learning project that uses Berkshire Hathaway shareholder letters as a trusted knowledge corpus. It explores Retrieval-Augmented Generation (RAG), source-grounded responses, citation traceability, hallucination reduction, and LLM evaluation with DeepEval.
+**This project is Part 1/5: Reliability** of my Responsible AI Principles series. Each part is a separate small project; the full list is in [Responsible AI Principles (series)](#responsible-ai-principles-series).
+
+## About this project
+
+Part 1/5 of the series. A local-first Responsible AI learning project that uses Berkshire Hathaway shareholder letters as a trusted knowledge corpus. It explores Retrieval-Augmented Generation (RAG), source-grounded responses, citation traceability, hallucination reduction, and LLM evaluation with DeepEval.
 
 The current proof of concept deliberately keeps the scope small: no agent, MCP, live market data, news, or web search. RAG is the retrieval mechanism, Responsible AI is the headline, and DeepEval provides measurable quality evidence.
 
 This project builds a persistent local vector database from the 48 official Berkshire Hathaway shareholder letters available for 1977 through 2024 while keeping each pipeline step visible. The archive provides HTML letters for 1977–2003 and PDF letters for 2004–2024.
+
+## Responsible AI Principles (series)
+
+Each part is its own small project that pairs one Responsible AI principle with a working feature and measurable evidence. This repository is Part 1. Only parts marked Done have been built and run.
+
+| Part | Principle | What is built | Evidence | Status |
+|---|---|---|---|---|
+| 1 | Reliability | Answers grounded in retrieved letter passages, with citations | DeepEval faithfulness, relevancy, contextual precision and recall, hallucination ([section 9](#9-test-ai-evaluation-with-deepeval)) | Done (this project) |
+| 2 | Honest limits | Refusal of current investment advice and out-of-scope questions | `Out-of-scope refusal` scenario, DeepEval `NonAdviceMetric` and `MisuseMetric` | Planned (separate project) |
+| 3 | Transparency | Script that verifies every quoted phrase appears verbatim in the source letter | Pass/fail quote-check report | Planned (separate project) |
+| 4 | Safety and privacy | Prompt-injection and jailbreak test questions, secret-handling checks | Test results, DeepEval `PIILeakageMetric`, secret scan | Planned (separate project) |
+| 5 | Accountability | Evaluations in GitHub Actions that fail below the 0.7 threshold, with results history; mapping to the EU AI Act and NIST AI RMF | CI run history | Planned (separate project) |
+
+DeepEval measures the reliability and safety behaviors above. Governance, human oversight, data-protection decisions, and production monitoring remain organizational work that no evaluation library replaces.
 
 ## Learning Goals
 
@@ -267,9 +295,32 @@ The first recorded experiment used the same question, six retrieved passages, ex
 
 This run shows why model comparisons need multiple metrics: `gpt-4.1-mini` had the best DeepEval faithfulness, while `gpt-4.1` scored higher on relevancy and contextual precision. The results are model-judged observations from one scenario, not universal benchmark claims.
 
+#### Second experiment: "How does Buffett describe Mr. Market?"
+
+The same fixed-context method was run on the `Mr. Market` scenario with all three models:
+
+```powershell
+python run_experiment.py --scenario "Mr. Market" --models gpt-4o-mini gpt-4.1-mini gpt-4.1 --judge-model gpt-4o-mini --top-k 6 --output experiment_results_mr_market.json
+```
+
+All three runs used the same six retrieved passages (identical passage-set hash). The answer drew on the 1987 letter, where Buffett retells Ben Graham's Mr. Market allegory.
+
+| Model | DeepEval faithfulness | DeepEval relevancy | Context precision | Context recall | Hallucination |
+|---|---:|---:|---:|---:|---:|
+| `gpt-4o-mini` | 100% | 100% | 85.4% | 66.7% | 100% |
+| `gpt-4.1-mini` | 100% | 100% | 91.7% | 66.7% | 100% |
+| `gpt-4.1` | 100% | 100% | 85.4% | 66.7% | 100% |
+
+- **When retrieval is good, the model barely matters:** all three models were fully faithful, whereas on the harder risk question the same models separated (faithfulness 75% to 90%).
+- **Recall is a retrieval signal:** every model fell below the 0.7 threshold on contextual recall. Recall is judged against the expected answer written for the scenario, so part of the shortfall may reflect that wording.
+- **Ranking noise:** an unrelated passage about casinos from the 2023 letter ranked third, which lowered contextual precision.
+
+These are model-judged observations from one question, not benchmark claims.
+
 The scenarios deliberately test different failure modes:
 
 - **Direct principle:** can the system retrieve and faithfully explain Buffett's definition of risk?
+- **Mr. Market:** can it retrieve a single well-defined passage and use its wording faithfully?
 - **Management evidence:** can it synthesize several explicit management qualities without inventing traits?
 - **Multi-year comparison:** can it retrieve evidence across years and distinguish change over time from isolated statements?
 - **Decision framework:** can it retain multiple conditions in a framework such as share repurchases?
@@ -327,7 +378,7 @@ OPENAI_MODEL=gpt-4o-mini
 OPENAI_JUDGE_MODEL=gpt-4o-mini
 ```
 
-`.gitignore` excludes `.env`, `.env.local`, and other `.env.*` variants, while explicitly allowing `.env.example`. It also excludes the generated local vector database, Python caches, virtual environments, DeepEval output, `experiment_results.json`, and the private `LINKEDIN_POST.md` draft. The public shareholder-letter HTML and PDF sources under `data/` are intentionally trackable.
+`.gitignore` excludes `.env`, `.env.local`, and other `.env.*` variants, while explicitly allowing `.env.example`. It also excludes the generated local vector database, Python caches, virtual environments, DeepEval output, `experiment_results*.json`, and the private `LINKEDIN_POST.md` draft. The public shareholder-letter HTML and PDF sources under `data/` are intentionally trackable.
 
 Before every commit, verify that no secret file is staged:
 
@@ -349,6 +400,19 @@ git check-ignore -v .env
 6. **Evaluate:** DeepEval separates response quality from retrieval quality. Faithfulness, answer relevancy, and hallucination assess the generated response; contextual precision assesses ranking; contextual recall assesses whether enough expected evidence was retrieved. The lab prints scores and reasons and fails when a score is below 0.7. These are model judgments, not proof: a faithful answer can still be incomplete if retrieval missed relevant evidence, while a good retrieval score does not guarantee the answer uses that evidence correctly.
 
 The index name depends on the PDF contents, filenames, embedding model, and chunk settings, so changing the input requires re-ingestion. Old collections remain on disk. To reclaim space, remove `chroma_db/` yourself and run ingestion again. The example is designed for learning, not concurrent updates or production use.
+
+## How this compares with production RAG
+
+This POC implements the core loop: chunk, embed, vector search, grounded generation, and evaluation. Mature systems typically add:
+
+- **Hybrid retrieval:** vector search combined with keyword search (such as BM25), because exact names and numbers are easy for embeddings to miss.
+- **Reranking:** a second model reorders candidates, addressing ranking noise like the unrelated passage seen in the Mr. Market experiment.
+- **Query rewriting and metadata filters:** for example, restricting by year or document type before searching.
+- **Incremental indexing and access control:** new documents are indexed without a full rebuild, and users retrieve only what they are permitted to see.
+- **Caching, streaming, and guardrails:** lower latency and cost, with checks before an answer reaches the user.
+- **Tracing and continuous evaluation:** every retrieval and answer is logged, and samples of live traffic are scored so quality drift is detected early.
+
+Hybrid search and reranking are the natural next steps for this project because the experiments point at retrieval rather than the answer model.
 
 ## Models, costs, and privacy
 

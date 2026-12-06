@@ -56,6 +56,17 @@ EVALUATION_SCENARIOS = [
         "checks": "Tests direct retrieval, faithful claims, and a focused definition.",
     },
     {
+        "name": "Mr. Market",
+        "question": "How does Buffett describe Mr. Market?",
+        "expected_output": (
+            "Buffett retells Ben Graham's allegory of Mr. Market, a business partner who offers a "
+            "buy or sell price every day and has incurable emotional problems, quoting very high "
+            "prices when euphoric and very low prices when depressed. The investor should treat "
+            "Mr. Market as there to serve, not to guide, and may ignore him."
+        ),
+        "checks": "Tests retrieval of a single well-defined passage and faithful use of its wording.",
+    },
+    {
         "name": "Management evidence",
         "question": "What qualities does Buffett value in the managers of Berkshire's businesses?",
         "expected_output": (
