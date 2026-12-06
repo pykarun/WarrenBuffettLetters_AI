@@ -1,6 +1,6 @@
 # Warren Buffett AI
 
-**How does Buffett describe Mr. Market?**
+**How does Buffett describe Mr. Market? **
 
 I asked this AI, which reads only 48 Berkshire Hathaway shareholder letters (1977–2024). It answered from the 1987 letter, and the wording checks out against the source:
 
